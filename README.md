@@ -11,6 +11,7 @@ Use it for:
 - Product configurators and product storytelling
 - WebGL galleries, agency portfolios, SaaS launches, and brand worlds
 - MCP/tool workflows for Figma, Blender, GitHub, Vercel, Supabase, storage, and asset generation
+- Script-backed asset planning, SVG/logo/icon generation, manifest validation, and optimization planning
 
 ## Install
 
@@ -45,6 +46,7 @@ Use $3d-experience-websites to design and build a premium immersive 3D website f
 - `references/advanced-stack-matrix.md`: choosing engines, animation systems, state, physics, and UI libraries.
 - `references/tool-catalog.md`: practical tool-by-tool catalog.
 - `references/mcp-and-integrations.md`: when to ask for MCPs, API keys, deployment access, storage, or design tools.
+- `references/script-toolkit.md`: how to use the bundled scripts.
 - `references/puterjs-asset-generation.md`: Puter.js image/video/chat/storage workflows.
 - `references/asset-pipelines.md`: image, video, model, texture, Spline, audio, licensing, and optimization pipelines.
 - `references/real-example-blueprints.md`: starter recipes for complete 3D experience sites.
@@ -53,6 +55,39 @@ Use $3d-experience-websites to design and build a premium immersive 3D website f
 - `references/production-quality-gates.md`: rigorous production gates for complex 3D/media builds.
 - `references/prompt-bank.md`: reusable prompts for research, creative direction, assets, build, and QA.
 - `references/source-index.md`: research links and search paths used by the skill.
+- `scripts/asset_prompt_pack.mjs`: generates JSON/Markdown asset prompt packs from a website brief.
+- `scripts/svg_asset_factory.mjs`: creates deterministic SVG logo marks, lockups, icon sets, sprites, and brand patterns.
+- `scripts/asset_manifest_tool.mjs`: initializes, appends to, and validates asset manifests.
+- `scripts/optimization_plan.mjs`: creates optimization command plans from manifests.
+- `scripts/puter_asset_workbench.html`: no-build browser workbench for Puter.js prompt, image, and video generation.
+
+## Script Examples
+
+Generate a prompt pack:
+
+```bash
+node scripts/asset_prompt_pack.mjs \
+  --brand NovaGrid \
+  --industry "AI operations platform" \
+  --audience "engineering leaders" \
+  --goal "book a demo" \
+  --emotion "calm command and trust" \
+  --out ./asset-pack
+```
+
+Generate starter SVG branding assets:
+
+```bash
+node scripts/svg_asset_factory.mjs --kind logo --name NovaGrid --out public/assets/brand
+node scripts/svg_asset_factory.mjs --kind icons --name NovaGrid --icons image,video,model,deploy,shield --out public/assets/icons
+```
+
+Create and validate an asset manifest:
+
+```bash
+node scripts/asset_manifest_tool.mjs init --file asset-manifest.json --project NovaGrid
+node scripts/asset_manifest_tool.mjs check --file asset-manifest.json
+```
 
 ## Design Principles
 

@@ -28,6 +28,8 @@ Refresh these links before claiming anything is the latest, best, or current.
 
 ## Primary Docs and Repos
 
+- Codex skill creator local guidance: `/Users/hardikarora/.codex/skills/.system/skill-creator/SKILL.md`
+- Local script-heavy skill examples inspected: Presentations, Documents, Imagegen, Skill Creator
 - Puter.js docs: https://docs.puter.com/
 - Puter.js AI docs: https://docs.puter.com/AI/
 - Puter.js text-to-image docs: https://docs.puter.com/AI/txt2img/

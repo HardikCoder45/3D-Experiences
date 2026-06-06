@@ -35,6 +35,8 @@ User/business prompt
 
 Never code a complex 3D site before an asset manifest exists.
 
+For repeatable setup, use `script-toolkit.md` and the bundled scripts to generate prompt packs, deterministic SVG placeholders, asset manifests, and optimization plans.
+
 ## External Asset Workflows
 
 Choose one of these workflows before asking for API keys or external MCP connections. Read `mcp-and-integrations.md` when access is required.

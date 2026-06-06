@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Puter Asset Workbench</title>
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #101114;
+        --panel: #171a20;
+        --panel-2: #20242d;
+        --text: #f4f6fb;
+        --muted: #9ca8b8;
+        --accent: #57d8ff;
+        --line: #303643;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(320px, 420px) 1fr;
+        min-height: 100vh;
+      }
+      aside,
+      section {
+        padding: 24px;
+      }
+      aside {
+        border-right: 1px solid var(--line);
+        background: var(--panel);
+      }
+      h1,
+      h2 {
+        margin: 0 0 12px;
+        letter-spacing: 0;
+      }
+      p {
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      label {
+        display: block;
+        margin: 16px 0 8px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      input,
+      textarea,
+      select,
+      button {
+        width: 100%;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--panel-2);
+        color: var(--text);
+        font: inherit;
+      }
+      textarea {
+        min-height: 180px;
+        padding: 12px;
+        resize: vertical;
+      }
+      input,
+      select {
+        height: 40px;
+        padding: 0 10px;
+      }
+      button {
+        height: 42px;
+        margin-top: 12px;
+        cursor: pointer;
+        border-color: rgba(87, 216, 255, 0.45);
+      }
+      button.primary {
+        background: var(--accent);
+        color: #051017;
+        font-weight: 700;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        padding: 14px;
+      }
+      .card img,
+      .card video {
+        width: 100%;
+        border-radius: 6px;
+        background: #05070a;
+      }
+      pre {
+        overflow: auto;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #090b0f;
+        color: #d7e1ee;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .status {
+        min-height: 24px;
+        color: var(--accent);
+        font-size: 13px;
+      }
+      @media (max-width: 860px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <aside>
+        <h1>Puter Asset Workbench</h1>
+        <p>Generate or refine website asset prompts in the browser with Puter.js. Save selected outputs to Puter FS, then download and optimize before production.</p>
+
+        <label for="assetType">Asset type</label>
+        <select id="assetType">
+          <option value="image">Image / poster</option>
+          <option value="video">Video loop</option>
+          <option value="prompt">Prompt refinement only</option>
+        </select>
+
+        <div class="row">
+          <div>
+            <label for="provider">Provider option</label>
+            <input id="provider" placeholder="optional" />
+          </div>
+          <div>
+            <label for="filename">Filename</label>
+            <input id="filename" value="hero-asset" />
+          </div>
+        </div>
+
+        <label for="prompt">Prompt</label>
+        <textarea id="prompt">Premium 3D website hero poster for an AI product, signature glass command object, left safe area for HTML headline, cinematic studio lighting, no text, no logos.</textarea>
+
+        <button id="refine">Refine Prompt</button>
+        <button id="generate" class="primary">Generate Asset</button>
+        <button id="save">Save Selected To Puter FS</button>
+        <button id="exportManifest">Export Manifest JSON</button>
+        <p class="status" id="status"></p>
+      </aside>
+
+      <section>
+        <h2>Outputs</h2>
+        <div class="grid" id="outputs"></div>
+        <h2>Manifest</h2>
+        <pre id="manifest">{ "assets": [] }</pre>
+      </section>
+    </main>
+
+    <script>
+      const state = {
+        selected: null,
+        assets: [],
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function setStatus(message) {
+        $("status").textContent = message;
+      }
+
+      function currentPrompt() {
+        return $("prompt").value.trim();
+      }
+
+      function safeName(value) {
+        return String(value || "asset")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "asset";
+      }
+
+      function updateManifest() {
+        $("manifest").textContent = JSON.stringify({ schema: "3d-experience-assets/v1", assets: state.assets }, null, 2);
+      }
+
+      function addCard(kind, source, prompt) {
+        const id = `${safeName($("filename").value)}-${Date.now()}`;
+        const card = document.createElement("article");
+        card.className = "card";
+        const media = document.createElement(kind === "video" ? "video" : "img");
+        media.src = source;
+        if (kind === "video") {
+          media.controls = true;
+          media.muted = true;
+          media.loop = true;
+        }
+        const button = document.createElement("button");
+        button.textContent = "Select";
+        button.addEventListener("click", () => {
+          state.selected = { id, kind, source, prompt };
+          setStatus(`Selected ${id}`);
+        });
+        card.append(media, button);
+        $("outputs").prepend(card);
+        state.assets.push({
+          id,
+          type: kind,
+          role: "generated website asset",
+          source: "Puter.js",
+          prompt,
+          source_url: source,
+          optimized_file: "",
+          fallback: kind === "video" ? "poster image required" : source,
+          allowed_use: "review provider terms before production",
+          expiry_risk: true,
+          storage_plan: "save selected output to durable project storage before shipping",
+        });
+        updateManifest();
+      }
+
+      $("refine").addEventListener("click", async () => {
+        try {
+          setStatus("Refining prompt...");
+          const response = await puter.ai.chat(`Rewrite this into a production-quality website asset generation prompt. Preserve intent. Add subject, camera, composition, safe area, lighting, materials, palette, and negative constraints. Prompt: ${currentPrompt()}`);
+          $("prompt").value = String(response);
+          setStatus("Prompt refined");
+        } catch (error) {
+          setStatus(error.message);
+        }
+      });
+
+      $("generate").addEventListener("click", async () => {
+        const type = $("assetType").value;
+        const prompt = currentPrompt();
+        const provider = $("provider").value.trim();
+        const options = provider ? { provider } : undefined;
+        try {
+          if (type === "prompt") {
+            await $("refine").click();
+            return;
+          }
+          setStatus(`Generating ${type}...`);
+          if (type === "image") {
+            const image = await puter.ai.txt2img(prompt, options);
+            addCard("image", image.src || image, prompt);
+          } else {
+            const video = await puter.ai.txt2vid(prompt, options);
+            addCard("video", video.src || video, prompt);
+          }
+          setStatus("Generated");
+        } catch (error) {
+          setStatus(error.message);
+        }
+      });
+
+      $("save").addEventListener("click", async () => {
+        if (!state.selected) {
+          setStatus("Select an output first");
+          return;
+        }
+        try {
+          setStatus("Saving to Puter FS...");
+          const response = await fetch(state.selected.source);
+          const blob = await response.blob();
+          const ext = state.selected.kind === "video" ? "mp4" : "png";
+          const name = `${state.selected.id}.${ext}`;
+          await puter.fs.write(name, blob);
+          const readUrl = await puter.fs.getReadURL(name);
+          setStatus(`Saved: ${readUrl}`);
+        } catch (error) {
+          setStatus(error.message);
+        }
+      });
+
+      $("exportManifest").addEventListener("click", () => {
+        const blob = new Blob([$("manifest").textContent], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "puter-asset-manifest.json";
+        link.click();
+        URL.revokeObjectURL(url);
+      });
+
+      updateManifest();
+    </script>
+  </body>
+</html>
+

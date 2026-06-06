@@ -32,6 +32,7 @@ Load only the reference needed for the current task:
 - `references/advanced-stack-matrix.md`: use for choosing between Three.js, R3F, Spline, WebGPU, Babylon, Theatre.js, GSAP, Lenis, Rive, Lottie, physics, state, and UI libraries.
 - `references/tool-catalog.md`: use when the task needs tool-by-tool explanations for Three.js, R3F, Drei, GSAP, Spline, Blender, glTF-Transform, Puter.js, asset libraries, deployment, or browser QA.
 - `references/mcp-and-integrations.md`: use when external tools, MCPs, design sources, repositories, deployments, asset APIs, storage, analytics, or user-provided API keys could materially improve the build.
+- `references/script-toolkit.md`: use when repeatable asset planning, Puter.js workbench generation, deterministic SVG/logo/icon creation, manifest validation, or optimization command planning would save time or reduce errors.
 - `references/puterjs-asset-generation.md`: use whenever the user wants AI image, video, or asset generation through Puter.js or asks how to wire Puter.js into the website generator.
 - `references/asset-pipelines.md`: use for external asset sourcing, AI generation, optimization, file storage, model conversion, and integration pipelines.
 - `references/real-example-blueprints.md`: use when the user wants concrete examples showing how to build complete 3D experience websites step by step.
@@ -67,6 +68,7 @@ Load only the reference needed for the current task:
 5. Plan assets:
    - Define every image, video, model, texture, HDRI, audio loop, and icon before coding.
    - Read `references/mcp-and-integrations.md` before asking the user to connect a design tool, deployment provider, database, storage bucket, or paid generation API.
+   - Read `references/script-toolkit.md` when generating prompt packs, SVG logos/icons, manifests, optimization plans, or a Puter.js asset workbench.
    - Read `references/asset-pipelines.md` when assets must be sourced, generated, optimized, or converted.
    - Read `references/puterjs-asset-generation.md` when image/video generation should use Puter.js.
    - Generate original AI image/video/model prompts when assets are missing.
