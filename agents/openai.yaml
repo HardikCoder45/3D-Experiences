@@ -1,0 +1,4 @@
+interface:
+  display_name: "3D Experience Websites"
+  short_description: "Build premium 3D web experiences"
+  default_prompt: "Use $3d-experience-websites to design and build a premium immersive 3D website."
